@@ -18,6 +18,7 @@ let flashDanoAte = 0;
 
 let spriteJogador1 = null;
 let spriteJogador2 = null;
+let spriteBalaPlayer = null;
 let spriteInimigo = null;
 let spriteInimigoEspecial = null;
 let spriteBalaInimiga = null;
@@ -34,9 +35,10 @@ async function setup() {
 
   try {
     spriteJogador1 = await loadImage("airplane_02_64x64_000.png");
-    spriteJogador2 = await loadImage("airplane_05_48x48_002.png");
+    spriteJogador2 = await loadImage("airplane_04_64x64_000.png");
+    spriteBalaPlayer = await loadImage("airplane_05_48x48_002.png");
     spriteInimigo = await loadImage("enemy03_48x48.png");
-    spriteInimigoEspecial = await loadImage("airplane_04_64x64_000.png");
+    spriteInimigoEspecial = spriteInimigo;
     spriteBalaInimiga = await loadImage("enemy_bullet04-2.png");
   } catch (e) {
     // Fallback para formas vetoriais caso algum sprite falhe ao carregar
@@ -80,14 +82,44 @@ function reiniciarJogo(iniciarDireto = true, doisJogadores = modoDoisJogadores) 
 
   if (modoDoisJogadores) {
     jogadores.push(
-      new Nave(width / 2 - 90, height - 90, 52, 52, 5, Globais.NORTE, 100, spriteJogador1)
+      new Nave(
+        width / 2 - 90,
+        height - 90,
+        52,
+        52,
+        5,
+        Globais.NORTE,
+        100,
+        spriteJogador1,
+        spriteBalaPlayer
+      )
     );
     jogadores.push(
-      new Nave(width / 2 + 38, height - 90, 52, 52, 5, Globais.NORTE, 100, spriteJogador2)
+      new Nave(
+        width / 2 + 38,
+        height - 90,
+        52,
+        52,
+        5,
+        Globais.NORTE,
+        100,
+        spriteJogador2,
+        spriteBalaPlayer
+      )
     );
   } else {
     jogadores.push(
-      new Nave(width / 2 - 26, height - 90, 52, 52, 5, Globais.NORTE, 100, spriteJogador1)
+      new Nave(
+        width / 2 - 26,
+        height - 90,
+        52,
+        52,
+        5,
+        Globais.NORTE,
+        100,
+        spriteJogador1,
+        spriteBalaPlayer
+      )
     );
   }
 
@@ -403,8 +435,8 @@ function verificarProgressaoOnda() {
       const especial = new InimigoEspecial(
         random(60, width - 124),
         -70,
-        64,
-        64,
+        72,
+        72,
         1.3 + onda * 0.1,
         50 + onda * 15,
         60,

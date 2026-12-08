@@ -7,6 +7,7 @@ class Bala extends Entidade {
   #cor;
   #dono;
   #velocidadeX;
+  #angulo;
 
   constructor(
     x,
@@ -18,7 +19,8 @@ class Bala extends Entidade {
     cor = "#00f0ff",
     dono = "player",
     sprite = null,
-    velocidadeX = 0
+    velocidadeX = 0,
+    angulo = 0
   ) {
     super(x, y, l, a, sprite);
     this.#velocidade = velocidade;
@@ -26,32 +28,31 @@ class Bala extends Entidade {
     this.#cor = cor;
     this.#dono = dono;
     this.#velocidadeX = velocidadeX;
+    this.#angulo = angulo;
   }
 
   show() {
+    push();
+    const cx = this.getPosX() + this.getLargura() / 2;
+    const cy = this.getPosY() + this.getAltura() / 2;
+
     if (this.getSprite()) {
-      super.show();
+      translate(cx, cy);
+      rotate(this.#angulo);
+      imageMode(CENTER);
+      image(this.getSprite(), 0, 0, this.getLargura(), this.getAltura());
+      pop();
       return;
     }
 
-    push();
+    translate(cx, cy);
+    rotate(this.#angulo);
+    rectMode(CENTER);
     noStroke();
     fill(this.#cor);
-    rect(
-      this.getPosX(),
-      this.getPosY(),
-      this.getLargura(),
-      this.getAltura(),
-      3
-    );
+    rect(0, 0, this.getLargura(), this.getAltura(), 3);
     fill(255, 255, 255, 200);
-    rect(
-      this.getPosX() + 1,
-      this.getPosY() + 2,
-      max(1, this.getLargura() - 2),
-      max(2, this.getAltura() - 4),
-      2
-    );
+    rect(0, 0, max(1, this.getLargura() - 2), max(2, this.getAltura() - 4), 2);
     pop();
   }
 
@@ -103,5 +104,13 @@ class Bala extends Entidade {
 
   getDono() {
     return this.#dono;
+  }
+
+  setAngulo(ang) {
+    this.#angulo = ang;
+  }
+
+  getAngulo() {
+    return this.#angulo;
   }
 }

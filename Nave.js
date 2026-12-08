@@ -8,8 +8,9 @@ class Nave extends Entidade {
   #invencivelAte;
   #tiroRapidoAte;
   #escudoAte;
+  #spriteBala;
 
-  constructor(x, y, l, a, vel, mira, energia, sprite = null) {
+  constructor(x, y, l, a, vel, mira, energia, sprite = null, spriteBala = null) {
     super(x, y, l, a, sprite);
     this.#velocidade = vel;
     this.#mira = mira;
@@ -20,6 +21,7 @@ class Nave extends Entidade {
     this.#invencivelAte = 0;
     this.#tiroRapidoAte = 0;
     this.#escudoAte = 0;
+    this.#spriteBala = spriteBala;
   }
 
   show() {
@@ -90,21 +92,73 @@ class Nave extends Entidade {
 
     this.#ultimoTiro = agora;
 
-    const larguraBala = 6;
-    const alturaBala = 16;
+    const larguraBala = this.#spriteBala ? 24 : 6;
+    const alturaBala = this.#spriteBala ? 28 : 16;
     const centroX = this.getPosX() + this.getLargura() / 2 - larguraBala / 2;
-    const topoY = this.getPosY() - alturaBala;
+    const topoY = this.getPosY() - alturaBala * 0.7;
 
     if (this.temTiroRapido()) {
+      const velY = 9;
+      const velLateral = 2.2;
+      const anguloLateral = Math.atan2(velLateral, velY);
+
       return [
-        new Bala(centroX, topoY, larguraBala, alturaBala, 9, 12, "#facc15", "player"),
-        new Bala(centroX - 14, topoY + 8, larguraBala, alturaBala, 9, 10, "#facc15", "player", null, -1.2),
-        new Bala(centroX + 14, topoY + 8, larguraBala, alturaBala, 9, 10, "#facc15", "player", null, 1.2),
+        new Bala(
+          centroX,
+          topoY,
+          larguraBala,
+          alturaBala,
+          velY,
+          12,
+          "#facc15",
+          "player",
+          this.#spriteBala,
+          0,
+          0
+        ),
+        new Bala(
+          centroX - 16,
+          topoY + 8,
+          larguraBala,
+          alturaBala,
+          velY,
+          10,
+          "#facc15",
+          "player",
+          this.#spriteBala,
+          -velLateral,
+          -anguloLateral
+        ),
+        new Bala(
+          centroX + 16,
+          topoY + 8,
+          larguraBala,
+          alturaBala,
+          velY,
+          10,
+          "#facc15",
+          "player",
+          this.#spriteBala,
+          velLateral,
+          anguloLateral
+        ),
       ];
     }
 
     return [
-      new Bala(centroX, topoY, larguraBala, alturaBala, 8, 10, "#00f0ff", "player"),
+      new Bala(
+        centroX,
+        topoY,
+        larguraBala,
+        alturaBala,
+        8,
+        10,
+        "#00f0ff",
+        "player",
+        this.#spriteBala,
+        0,
+        0
+      ),
     ];
   }
 
@@ -197,5 +251,13 @@ class Nave extends Entidade {
 
   getUltimoTiro() {
     return this.#ultimoTiro;
+  }
+
+  setSpriteBala(spriteBala) {
+    this.#spriteBala = spriteBala;
+  }
+
+  getSpriteBala() {
+    return this.#spriteBala;
   }
 }
