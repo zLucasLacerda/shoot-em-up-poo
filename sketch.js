@@ -1,5 +1,6 @@
 let estadoJogo = Globais.ESTADO_ABERTURA;
-let player;
+let modoDoisJogadores = false;
+let jogadores = [];
 let hud;
 let inimigos = [];
 let municaoPlayer = [];
@@ -15,7 +16,8 @@ let mensagemFeedback = "";
 let mensagemFeedbackAte = 0;
 let flashDanoAte = 0;
 
-let spriteJogador = null;
+let spriteJogador1 = null;
+let spriteJogador2 = null;
 let spriteInimigo = null;
 let spriteInimigoEspecial = null;
 let spriteBalaInimiga = null;
@@ -31,7 +33,8 @@ async function setup() {
   }
 
   try {
-    spriteJogador = await loadImage("airplane_02_64x64_000.png");
+    spriteJogador1 = await loadImage("airplane_02_64x64_000.png");
+    spriteJogador2 = await loadImage("airplane_05_48x48_002.png");
     spriteInimigo = await loadImage("enemy03_48x48.png");
     spriteInimigoEspecial = await loadImage("airplane_04_64x64_000.png");
     spriteBalaInimiga = await loadImage("enemy_bullet04-2.png");
@@ -71,18 +74,24 @@ function desenharFundoEstrelado() {
   pop();
 }
 
-function reiniciarJogo(iniciarDireto = true) {
-  player = new Nave(
-    width / 2 - 26,
-    height - 90,
-    52,
-    52,
-    5,
-    Globais.NORTE,
-    100,
-    spriteJogador
-  );
-  hud = new Hud(16, 16, 190, 24, "#22c55e", "#ffffff", 100);
+function reiniciarJogo(iniciarDireto = true, doisJogadores = modoDoisJogadores) {
+  modoDoisJogadores = doisJogadores;
+  jogadores = [];
+
+  if (modoDoisJogadores) {
+    jogadores.push(
+      new Nave(width / 2 - 90, height - 90, 52, 52, 5, Globais.NORTE, 100, spriteJogador1)
+    );
+    jogadores.push(
+      new Nave(width / 2 + 38, height - 90, 52, 52, 5, Globais.NORTE, 100, spriteJogador2)
+    );
+  } else {
+    jogadores.push(
+      new Nave(width / 2 - 26, height - 90, 52, 52, 5, Globais.NORTE, 100, spriteJogador1)
+    );
+  }
+
+  hud = new Hud(16, 16, 190, 22, "#22c55e", "#ffffff", 100);
 
   inimigos = [];
   municaoPlayer = [];
@@ -96,7 +105,7 @@ function reiniciarJogo(iniciarDireto = true) {
   mensagemFeedbackAte = 0;
   flashDanoAte = 0;
 
-  inimigos = Inimigo.gerarOnda(4, width, 1.6, spriteInimigo);
+  inimigos = Inimigo.gerarOnda(modoDoisJogadores ? 5 : 4, width, 1.6, spriteInimigo);
 
   if (iniciarDireto) {
     estadoJogo = Globais.ESTADO_JOGANDO;
@@ -128,77 +137,97 @@ function desenharTelaAbertura() {
   fill("#38bdf8");
   textSize(36);
   textStyle(BOLD);
-  text("SPACE DEFENDER", width / 2, 130);
+  text("SPACE DEFENDER", width / 2, 110);
 
   fill("#94a3b8");
   textSize(14);
   textStyle(NORMAL);
-  text("Programação Orientada a Objetos em JavaScript", width / 2, 168);
+  text("Programação Orientada a Objetos em JavaScript", width / 2, 148);
 
   // Painel de instruções
   fill(15, 23, 42, 220);
   stroke("#334155");
   strokeWeight(1.5);
   rectMode(CENTER);
-  rect(width / 2, 340, 440, 230, 12);
+  rect(width / 2, 315, 470, 240, 12);
   rectMode(CORNER);
 
   noStroke();
   fill("#f8fafc");
   textSize(16);
   textStyle(BOLD);
-  text("COMO JOGAR", width / 2, 255);
+  text("CONTROLES & POWER-UPS", width / 2, 225);
 
-  textSize(14);
+  textSize(13);
   textStyle(NORMAL);
   fill("#cbd5e1");
-  text("Mover nave: Setas do teclado ou W A S D", width / 2, 290);
-  text("Atirar: Tecla Z ou Barra de Espaço", width / 2, 316);
+  text("Jogador 1: Setas (ou WASD) para mover | Z ou Espaço para atirar", width / 2, 258);
+  text("Jogador 2: I / J / K / L para mover | + (ou U) para atirar", width / 2, 282);
 
   fill("#22c55e");
-  text("● Power-Up Verde: Recupera +25 de Vida", width / 2, 358);
+  text("● Power-Up Verde: Recupera +25 de Vida", width / 2, 326);
   fill("#facc15");
-  text("● Power-Up Amarelo: Tiro Triplo Rápido (8s)", width / 2, 384);
+  text("● Power-Up Amarelo: Tiro Triplo Rápido (8s)", width / 2, 352);
   fill("#38bdf8");
-  text("● Power-Up Azul: Escudo Protetor (7s)", width / 2, 410);
+  text("● Power-Up Azul: Escudo Protetor (7s)", width / 2, 378);
 
-  // Botão Iniciar
-  const btnX = width / 2 - 120;
-  const btnY = 510;
-  const btnL = 240;
+  // Botão 1 Jogador
+  const btn1X = width / 2 - 220;
+  const btnY = 485;
+  const btnL = 200;
   const btnA = 52;
-  const sobreBotao =
-    mouseX >= btnX &&
-    mouseX <= btnX + btnL &&
+  const sobreBtn1 =
+    mouseX >= btn1X &&
+    mouseX <= btn1X + btnL &&
     mouseY >= btnY &&
     mouseY <= btnY + btnA;
 
-  fill(sobreBotao ? "#0284c7" : "#0ea5e9");
-  rect(btnX, btnY, btnL, btnA, 10);
+  fill(sobreBtn1 ? "#0284c7" : "#0ea5e9");
+  rect(btn1X, btnY, btnL, btnA, 10);
 
   fill("#ffffff");
-  textSize(18);
+  textSize(16);
   textStyle(BOLD);
-  text("INICIAR JOGO", width / 2, btnY + btnA / 2);
+  text("1 JOGADOR", btn1X + btnL / 2, btnY + btnA / 2);
+
+  // Botão 2 Jogadores
+  const btn2X = width / 2 + 20;
+  const sobreBtn2 =
+    mouseX >= btn2X &&
+    mouseX <= btn2X + btnL &&
+    mouseY >= btnY &&
+    mouseY <= btnY + btnA;
+
+  fill(sobreBtn2 ? "#7e22ce" : "#9333ea");
+  rect(btn2X, btnY, btnL, btnA, 10);
+
+  fill("#ffffff");
+  text("2 JOGADORES", btn2X + btnL / 2, btnY + btnA / 2);
 
   fill("#94a3b8");
   textSize(12);
   textStyle(NORMAL);
-  text("Pressione ENTER ou clique no botão para começar", width / 2, 588);
+  text("Pressione 1 (ou ENTER) para 1 Jogador | Pressione 2 para Co-op", width / 2, 570);
   pop();
 }
 
 function atualizarJogo() {
-  if (!player) return;
+  if (jogadores.length === 0) return;
 
-  const cmd = Controles.lerJogador("jogador1");
-  player.mover(cmd);
-  player.show();
+  const nomes = ["jogador1", "jogador2"];
+  for (let idx = 0; idx < jogadores.length; idx++) {
+    const j = jogadores[idx];
+    if (j.getEnergia() <= 0) continue;
 
-  if (cmd.tiro) {
-    const novasBalas = player.atirar();
-    for (const b of novasBalas) {
-      municaoPlayer.push(b);
+    const cmd = Controles.lerJogador(nomes[idx]);
+    j.mover(cmd);
+    j.show();
+
+    if (cmd.tiro) {
+      const novasBalas = j.atirar();
+      for (const b of novasBalas) {
+        municaoPlayer.push(b);
+      }
     }
   }
 
@@ -217,7 +246,7 @@ function atualizarJogo() {
     pop();
   }
 
-  hud.show(player.getEnergia(), pontos, onda, player);
+  hud.show(jogadores, pontos, onda);
 
   if (millis() < mensagemFeedbackAte && mensagemFeedback) {
     push();
@@ -225,11 +254,12 @@ function atualizarJogo() {
     textSize(16);
     textStyle(BOLD);
     fill("#fde047");
-    text(mensagemFeedback, width / 2, 75);
+    text(mensagemFeedback, width / 2, 95);
     pop();
   }
 
-  if (player.getEnergia() <= 0) {
+  const todosDerrotados = jogadores.every((j) => j.getEnergia() <= 0);
+  if (todosDerrotados) {
     estadoJogo = Globais.ESTADO_GAME_OVER;
   }
 }
@@ -280,7 +310,7 @@ function atualizarPowerUps() {
 }
 
 function executarColisoes() {
-  // 1. Balas do jogador contra inimigos
+  // 1. Balas dos jogadores contra inimigos
   for (let i = municaoPlayer.length - 1; i >= 0; i--) {
     const bala = municaoPlayer[i];
     let balaAcertou = false;
@@ -315,38 +345,47 @@ function executarColisoes() {
     }
   }
 
-  // 2. Balas dos inimigos contra o jogador
+  // 2. Balas dos inimigos contra os jogadores vivos
   for (let i = balasInimigas.length - 1; i >= 0; i--) {
     const bala = balasInimigas[i];
-    if (Colisor.verificar(bala, player)) {
-      const sofreuDano = player.receberDano(bala.getDano());
-      if (sofreuDano) {
-        flashDanoAte = millis() + 180;
-        exibirFeedback(`-${bala.getDano()} VIDA!`);
+    for (const jogador of jogadores) {
+      if (jogador.getEnergia() > 0 && Colisor.verificar(bala, jogador)) {
+        const sofreuDano = jogador.receberDano(bala.getDano());
+        if (sofreuDano) {
+          flashDanoAte = millis() + 180;
+          exibirFeedback(`-${bala.getDano()} VIDA!`);
+        }
+        balasInimigas.splice(i, 1);
+        break;
       }
-      balasInimigas.splice(i, 1);
     }
   }
 
-  // 3. Colisão direta dos inimigos contra o jogador
+  // 3. Colisão direta dos inimigos contra os jogadores vivos
   for (let j = inimigos.length - 1; j >= 0; j--) {
     const inimigo = inimigos[j];
-    if (Colisor.verificar(inimigo, player)) {
-      const sofreuDano = player.receberDano(inimigo.getDanoColisao());
-      if (sofreuDano) {
-        flashDanoAte = millis() + 240;
-        exibirFeedback(`COLISÃO! -${inimigo.getDanoColisao()} VIDA`);
+    for (const jogador of jogadores) {
+      if (jogador.getEnergia() > 0 && Colisor.verificar(inimigo, jogador)) {
+        const sofreuDano = jogador.receberDano(inimigo.getDanoColisao());
+        if (sofreuDano) {
+          flashDanoAte = millis() + 240;
+          exibirFeedback(`COLISÃO! -${inimigo.getDanoColisao()} VIDA`);
+        }
+        inimigo.reposicionarTopo();
+        break;
       }
-      inimigo.reposicionarTopo();
     }
   }
 
-  // 4. Coleta de Power-Ups pelo jogador
+  // 4. Coleta de Power-Ups pelos jogadores vivos
   for (let i = powerUps.length - 1; i >= 0; i--) {
-    if (Colisor.verificar(powerUps[i], player)) {
-      const msg = powerUps[i].aplicar(player);
-      exibirFeedback(msg);
-      powerUps.splice(i, 1);
+    for (const jogador of jogadores) {
+      if (jogador.getEnergia() > 0 && Colisor.verificar(powerUps[i], jogador)) {
+        const msg = powerUps[i].aplicar(jogador);
+        exibirFeedback(msg);
+        powerUps.splice(i, 1);
+        break;
+      }
     }
   }
 }
@@ -355,7 +394,8 @@ function verificarProgressaoOnda() {
   if (inimigos.length === 0) {
     onda++;
     especialSpawnadoNaOnda = false;
-    const qtd = min(8, 3 + onda);
+    const baseQtd = modoDoisJogadores ? 4 : 3;
+    const qtd = min(9, baseQtd + onda);
     const velBase = min(3.5, 1.5 + onda * 0.2);
     inimigos = Inimigo.gerarOnda(qtd, width, velBase, spriteInimigo);
 
@@ -430,32 +470,45 @@ function desenharTelaGameOver() {
   fill("#94a3b8");
   textSize(12);
   textStyle(NORMAL);
-  text("Pressione ENTER ou R para reiniciar", width / 2, 548);
+  text("Pressione ENTER ou R para reiniciar | M para Menu", width / 2, 548);
   pop();
 }
 
 function keyPressed(event) {
-  if (estadoJogo === Globais.ESTADO_ABERTURA && event.key === "Enter") {
-    reiniciarJogo(true);
-  } else if (
-    estadoJogo === Globais.ESTADO_GAME_OVER &&
-    (event.key === "Enter" || event.key === "r" || event.key === "R")
-  ) {
-    reiniciarJogo(true);
+  if (estadoJogo === Globais.ESTADO_ABERTURA) {
+    if (event.key === "Enter" || event.key === "1") {
+      reiniciarJogo(true, false);
+    } else if (event.key === "2") {
+      reiniciarJogo(true, true);
+    }
+  } else if (estadoJogo === Globais.ESTADO_GAME_OVER) {
+    if (event.key === "Enter" || event.key === "r" || event.key === "R") {
+      reiniciarJogo(true, modoDoisJogadores);
+    } else if (event.key === "m" || event.key === "M") {
+      estadoJogo = Globais.ESTADO_ABERTURA;
+    }
   }
 }
 
 function mousePressed() {
   if (estadoJogo === Globais.ESTADO_ABERTURA) {
-    const btnX = width / 2 - 120;
-    const btnY = 510;
+    const btn1X = width / 2 - 220;
+    const btn2X = width / 2 + 20;
+    const btnY = 485;
     if (
-      mouseX >= btnX &&
-      mouseX <= btnX + 240 &&
+      mouseX >= btn1X &&
+      mouseX <= btn1X + 200 &&
       mouseY >= btnY &&
       mouseY <= btnY + 52
     ) {
-      reiniciarJogo(true);
+      reiniciarJogo(true, false);
+    } else if (
+      mouseX >= btn2X &&
+      mouseX <= btn2X + 200 &&
+      mouseY >= btnY &&
+      mouseY <= btnY + 52
+    ) {
+      reiniciarJogo(true, true);
     }
   } else if (estadoJogo === Globais.ESTADO_GAME_OVER) {
     const btnX = width / 2 - 120;
@@ -466,7 +519,7 @@ function mousePressed() {
       mouseY >= btnY &&
       mouseY <= btnY + 52
     ) {
-      reiniciarJogo(true);
+      reiniciarJogo(true, modoDoisJogadores);
     }
   }
 }
