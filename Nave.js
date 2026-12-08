@@ -16,7 +16,7 @@ class Nave extends Entidade {
     this.#mira = mira;
     this.#energia = energia;
     this.#energiaMaxima = energia;
-    this.#cooldown = 280;
+    this.#cooldown = 200;
     this.#ultimoTiro = 0;
     this.#invencivelAte = 0;
     this.#tiroRapidoAte = 0;
@@ -83,7 +83,7 @@ class Nave extends Entidade {
   atirar() {
     const agora = millis();
     const cooldownAtual = this.temTiroRapido()
-      ? this.#cooldown * 0.45
+      ? this.#cooldown * 1.3
       : this.#cooldown;
 
     if (agora - this.#ultimoTiro < cooldownAtual) {
@@ -92,8 +92,8 @@ class Nave extends Entidade {
 
     this.#ultimoTiro = agora;
 
-    const larguraBala = this.#spriteBala ? 24 : 6;
-    const alturaBala = this.#spriteBala ? 28 : 16;
+    const larguraBala = this.#spriteBala ? 36 : 6;
+    const alturaBala = this.#spriteBala ? 42 : 16;
     const centroX = this.getPosX() + this.getLargura() / 2 - larguraBala / 2;
     const topoY = this.getPosY() - alturaBala * 0.7;
 
