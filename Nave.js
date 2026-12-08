@@ -2,41 +2,153 @@ class Nave extends Entidade {
   #velocidade;
   #mira;
   #energia;
+  #energiaMaxima;
   #cooldown;
   #ultimoTiro;
+  #invencivelAte;
+  #tiroRapidoAte;
+  #escudoAte;
 
-  constructor(x, y, l, a, vel,mira,energia) {
-    super(x, y, l, a);
+  constructor(x, y, l, a, vel, mira, energia, sprite = null) {
+    super(x, y, l, a, sprite);
     this.#velocidade = vel;
     this.#mira = mira;
     this.#energia = energia;
-    this.#cooldown = 300;
+    this.#energiaMaxima = energia;
+    this.#cooldown = 280;
     this.#ultimoTiro = 0;
+    this.#invencivelAte = 0;
+    this.#tiroRapidoAte = 0;
+    this.#escudoAte = 0;
+  }
+
+  show() {
+    const agora = millis();
+    if (this.estaInvencivel() && Math.floor(agora / 80) % 2 === 0) {
+      return;
+    }
+
+    push();
+    if (this.temEscudo()) {
+      noFill();
+      stroke("#38bdf8");
+      strokeWeight(3);
+      ellipse(
+        this.getPosX() + this.getLargura() / 2,
+        this.getPosY() + this.getAltura() / 2,
+        this.getLargura() + 18,
+        this.getAltura() + 18
+      );
+    }
+
+    if (this.getSprite()) {
+      super.show();
+    } else {
+      noStroke();
+      fill("#38bdf8");
+      const cx = this.getPosX() + this.getLargura() / 2;
+      const topY = this.getPosY();
+      const botY = this.getPosY() + this.getAltura();
+      triangle(
+        cx,
+        topY,
+        this.getPosX(),
+        botY,
+        this.getPosX() + this.getLargura(),
+        botY
+      );
+      fill("#e0f2fe");
+      ellipse(cx, topY + this.getAltura() * 0.55, 10, 14);
+    }
+    pop();
   }
 
   mover(sentido) {
-    
-    this.setPosX(this.getPosX() + sentido.dx * this.#velocidade);
-    this.setPosY(this.getPosY() + sentido.dy * this.#velocidade);
+    const novoX = constrain(
+      this.getPosX() + sentido.dx * this.#velocidade,
+      0,
+      width - this.getLargura()
+    );
+    const novoY = constrain(
+      this.getPosY() + sentido.dy * this.#velocidade,
+      0,
+      height - this.getAltura()
+    );
+    this.setPosX(novoX);
+    this.setPosY(novoY);
   }
 
-  atirar(){
+  atirar() {
     const agora = millis();
+    const cooldownAtual = this.temTiroRapido()
+      ? this.#cooldown * 0.45
+      : this.#cooldown;
 
-    // Se o tempo decorrido for menor que o cooldown, não dispara
-    if (agora - this.#ultimoTiro < this.#cooldown) {
-      return null;
+    if (agora - this.#ultimoTiro < cooldownAtual) {
+      return [];
     }
 
-    // Atualiza o registro do último disparo
     this.#ultimoTiro = agora;
 
-    let larguraBala = 6;
-    let alturaBala = 15;
-    let centroX = this.getPosX() + this.getLargura() / 2 - larguraBala / 2;
-    let topoY = this.getPosY() - alturaBala;
+    const larguraBala = 6;
+    const alturaBala = 16;
+    const centroX = this.getPosX() + this.getLargura() / 2 - larguraBala / 2;
+    const topoY = this.getPosY() - alturaBala;
 
-      return new Bala(centroX, topoY, larguraBala, alturaBala, 7);
+    if (this.temTiroRapido()) {
+      return [
+        new Bala(centroX, topoY, larguraBala, alturaBala, 9, 12, "#facc15", "player"),
+        new Bala(centroX - 14, topoY + 8, larguraBala, alturaBala, 9, 10, "#facc15", "player", null, -1.2),
+        new Bala(centroX + 14, topoY + 8, larguraBala, alturaBala, 9, 10, "#facc15", "player", null, 1.2),
+      ];
+    }
+
+    return [
+      new Bala(centroX, topoY, larguraBala, alturaBala, 8, 10, "#00f0ff", "player"),
+    ];
+  }
+
+  receberDano(dano) {
+    const agora = millis();
+    if (agora < this.#invencivelAte || this.temEscudo()) {
+      return false;
+    }
+
+    this.#energia = max(0, this.#energia - dano);
+    this.#invencivelAte = agora + 800;
+    return true;
+  }
+
+  recuperarEnergia(valor) {
+    this.#energia = min(this.#energiaMaxima, this.#energia + valor);
+  }
+
+  ativarTiroRapido(duracaoMs = 8000) {
+    this.#tiroRapidoAte = millis() + duracaoMs;
+  }
+
+  ativarEscudo(duracaoMs = 7000) {
+    this.#escudoAte = millis() + duracaoMs;
+  }
+
+  estaInvencivel() {
+    return millis() < this.#invencivelAte;
+  }
+
+  temTiroRapido() {
+    return millis() < this.#tiroRapidoAte;
+  }
+
+  temEscudo() {
+    return millis() < this.#escudoAte;
+  }
+
+  tempoRestanteTiroRapido() {
+    return max(0, Math.ceil((this.#tiroRapidoAte - millis()) / 1000));
+  }
+
+  tempoRestanteEscudo() {
+    return max(0, Math.ceil((this.#escudoAte - millis()) / 1000));
   }
 
   setVelocidade(v) {
@@ -47,20 +159,28 @@ class Nave extends Entidade {
     return this.#velocidade;
   }
 
-  setMira(m){
+  setMira(m) {
     this.#mira = m;
   }
-  
-  getMira(){
+
+  getMira() {
     return this.#mira;
   }
 
-  getEnergia(){
+  getEnergia() {
     return this.#energia;
   }
 
-  setEnergia(x){
-    this.#energia = x;
+  setEnergia(x) {
+    this.#energia = constrain(x, 0, this.#energiaMaxima);
+  }
+
+  getEnergiaMaxima() {
+    return this.#energiaMaxima;
+  }
+
+  setEnergiaMaxima(maxEnergia) {
+    this.#energiaMaxima = maxEnergia;
   }
 
   setCooldown(ms) {
